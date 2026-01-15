@@ -1,0 +1,18 @@
+{
+	"folders": [
+		{
+			"path": "../RPG"
+		},
+		{
+			"name": "PuertasLeds",
+			"path": "../../../../Documents/PlatformIO/Projects/PuertasLeds"
+		},
+		{
+			"name": "Juego_con_sensor",
+			"path": "."
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "RPG"
+	}
+}

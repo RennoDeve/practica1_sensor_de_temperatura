@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Temperatura - ESP8266</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 2rem;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .subtitle {
+      text-align: center;
+      opacity: 0.9;
+      margin-bottom: 30px;
+      font-size: 0.9rem;
+    }
+
+    .sensor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .sensor-card {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: transform 0.3s ease;
+    }
+
+    .sensor-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .sensor-icon {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    .sensor-value {
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin-bottom: 5px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .sensor-label {
+      font-size: 0.9rem;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .info-section {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      opacity: 0.8;
+      font-size: 0.9rem;
+    }
+
+    .info-value {
+      font-weight: bold;
+    }
+
+    .status-indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 8px;
+      animation: pulse 2s infinite;
+    }
+
+    .status-indicator.online {
+      background: #4cd964;
+      box-shadow: 0 0 10px #4cd964;
+    }
+
+    .status-indicator.offline {
+      background: #ff3b30;
+      box-shadow: 0 0 10px #ff3b30;
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    .api-info {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 20px;
+      font-size: 0.85rem;
+    }
+
+    .api-info h3 {
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }
+
+    .api-endpoint {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px 12px;
+      border-radius: 5px;
+      margin-top: 8px;
+      font-family: 'Courier New', monospace;
+      word-break: break-all;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      margin-top: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    @media (max-width: 480px) {
+      .sensor-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌡️ Panel de Temperatura</h1>
+    <p class="subtitle">Monitor en tiempo real - ESP8266</p>
+
+    <div class="sensor-grid">
+      <div class="sensor-card">
+        <div class="sensor-icon">🌡️</div>
+        <div class="sensor-value" id="temperature">--</div>
+        <div class="sensor-label">Temperatura °C</div>
+      </div>
+
+      <div class="sensor-card">
+        <div class="sensor-icon">💧</div>
+        <div class="sensor-value" id="humidity">--</div>
+        <div class="sensor-label">Humedad %</div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-row">
+        <span class="info-label">Estado del sensor:</span>
+        <span class="info-value">
+          <span class="status-indicator" id="status"></span>
+          <span id="statusText">Conectando...</span>
+        </span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Última actualización:</span>
+        <span class="info-value" id="lastUpdate">--</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Lecturas totales:</span>
+        <span class="info-value" id="readCount">0</span>
+      </div>
+    </div>
+
+    <div class="api-info">
+      <h3>📡 Endpoint API</h3>
+      <p>Usa este endpoint en tu juego:</p>
+      <div class="api-endpoint" id="apiUrl">http://[IP_ESP]/sensor</div>
+      <button class="copy-btn" onclick="copyAPI()">📋 Copiar URL</button>
+      
+      <div style="margin-top: 15px;">
+        <strong>Respuesta JSON:</strong>
+        <pre id="jsonPreview" style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 5px; margin-top: 8px; font-size: 0.75rem; overflow-x: auto;"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let readCount = 0;
+    const statusIndicator = document.getElementById('status');
+    const statusText = document.getElementById('statusText');
+    const temperatureEl = document.getElementById('temperature');
+    const humidityEl = document.getElementById('humidity');
+    const lastUpdateEl = document.getElementById('lastUpdate');
+    const readCountEl = document.getElementById('readCount');
+    const apiUrlEl = document.getElementById('apiUrl');
+    const jsonPreviewEl = document.getElementById('jsonPreview');
+
+    // Establecer la URL de la API automáticamente
+    const apiUrl = window.location.origin + '/sensor';
+    apiUrlEl.textContent = apiUrl;
+
+    function updateSensorData() {
+      fetch('/sensor')
+        .then(response => {
+          if (!response.ok) throw new Error('Error en la respuesta');
+          return response.json();
+        })
+        .then(data => {
+          // Actualizar valores
+          temperatureEl.textContent = data.temperature.toFixed(1);
+          humidityEl.textContent = data.humidity.toFixed(1);
+          
+          // Actualizar estado
+          statusIndicator.className = 'status-indicator online';
+          statusText.textContent = 'Conectado';
+          
+          // Actualizar timestamp
+          const now = new Date();
+          lastUpdateEl.textContent = now.toLocaleTimeString('es-MX');
+          
+          // Incrementar contador
+          readCount++;
+          readCountEl.textContent = readCount;
+          
+          // Mostrar JSON de ejemplo
+          jsonPreviewEl.textContent = JSON.stringify(data, null, 2);
+        })
+        .catch(error => {
+          console.error('Error al obtener datos:', error);
+          statusIndicator.className = 'status-indicator offline';
+          statusText.textContent = 'Sin conexión';
+          temperatureEl.textContent = '--';
+          humidityEl.textContent = '--';
+        });
+    }
+
+    function copyAPI() {
+      navigator.clipboard.writeText(apiUrl)
+        .then(() => {
+          alert('✅ URL copiada al portapapeles!\n\nPégala en tu código del juego.');
+        })
+        .catch(err => {
+          console.error('Error al copiar:', err);
+        });
+    }
+
+    // Actualizar cada 2 segundos
+    updateSensorData();
+    setInterval(updateSensorData, 2000);
+  </script>
+</body>
+</html>
