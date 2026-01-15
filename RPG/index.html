@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Combate con IA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .game-area {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .character-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            width: 45%;
+            text-align: center;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+        
+        .character-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .character-card h2 {
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+            color: #ffcc00;
+        }
+        
+        .character-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            background: linear-gradient(45deg, #6a11cb, #2575fc);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .enemy .character-image {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4cd964;
+        }
+        
+        .stat-name {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .input-area {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .input-area h2 {
+            margin-bottom: 15px;
+            color: #ffcc00;
+        }
+        
+        .description-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+            margin-bottom: 15px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .description-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px #ffcc00;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #ff8a00, #da1b60);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result-area {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .result-text {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #ffcc00;
+        }
+        
+        .battle-log {
+            margin-top: 15px;
+            font-size: 1rem;
+            text-align: left;
+            width: 100%;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+        
+        .log-entry {
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .instructions h2 {
+            margin-bottom: 15px;
+            color: #ffcc00;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .character-card {
+                width: 100%;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Combate con IA</h1>
+            <p class="subtitle">Describe tu personaje y combate contra enemigos generados aleatoriamente</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="character-card player">
+                <h2>Tu Personaje</h2>
+                <div class="character-image">⚔️</div>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value" id="player-strength">-</div>
+                        <div class="stat-name">Fuerza</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="player-speed">-</div>
+                        <div class="stat-name">Velocidad</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="player-endurance">-</div>
+                        <div class="stat-name">Resistencia</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="character-card enemy">
+                <h2>Enemigo</h2>
+                <div class="character-image">👹</div>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value" id="enemy-strength">-</div>
+                        <div class="stat-name">Fuerza</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="enemy-speed">-</div>
+                        <div class="stat-name">Velocidad</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="enemy-endurance">-</div>
+                        <div class="stat-name">Resistencia</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="input-area">
+            <h2>Describe tu personaje</h2>
+            <input type="text" class="description-input" id="description-input" 
+                   placeholder="Ej: Guerrero con mucha fuerza, poca resistencia y velocidad media">
+            <button class="btn" id="generate-btn">Generar Stats</button>
+        </div>
+        
+        <div class="result-area">
+            <div class="result-text" id="result-text">Esperando tu descripción...</div>
+            <div class="battle-log" id="battle-log"></div>
+        </div>
+        
+        <div class="instructions">
+            <h2>¿Cómo funciona?</h2>
+            <ul>
+                <li>Describe tu personaje usando términos como "mucha fuerza", "poca resistencia", "velocidad media"</li>
+                <li>El sistema generará estadísticas basadas en tu descripción</li>
+                <li>Se compararán tus stats con los del enemigo generado aleatoriamente</li>
+                <li>¡Gana la batalla y prepárate para la siguiente!</li>
+            </ul>
+        </div>
+    </div>
+
+    <script type="module">
+        import { interpretarPersonajeConGemini } from './gemini.js';
+        import { getStatsWithTemperature, checkESP8266Connection, getTemperature } from './temperature.js';
+        
+        // Elementos del DOM
+        const descriptionInput = document.getElementById('description-input');
+        const generateBtn = document.getElementById('generate-btn');
+        const resultText = document.getElementById('result-text');
+        const battleLog = document.getElementById('battle-log');
+        
+        // Elementos de stats del jugador
+        const playerStrength = document.getElementById('player-strength');
+        const playerSpeed = document.getElementById('player-speed');
+        const playerEndurance = document.getElementById('player-endurance');
+        
+        // Elementos de stats del enemigo
+        const enemyStrength = document.getElementById('enemy-strength');
+        const enemySpeed = document.getElementById('enemy-speed');
+        const enemyEndurance = document.getElementById('enemy-endurance');
+
+        //Indicador de temperatura en la UI
+        function createTemperatureIndicator() {
+        const tempIndicator = document.createElement('div');
+        tempIndicator.id = 'temp-indicator';
+        tempIndicator.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 14px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+        `;
+        tempIndicator.innerHTML = `
+            <div style="font-weight: bold; margin-bottom: 5px;"> Sensor ESP8266</div>
+            <div id="temp-value">Conectando...</div>
+            <div id="temp-status" style="font-size: 12px; opacity: 0.8; margin-top: 5px;"></div>
+        `;
+        document.body.appendChild(tempIndicator);
+        }
+
+        function updateTemperatureDisplay(temperature, humidity) {
+        const tempValue = document.getElementById('temp-value');
+        const tempStatus = document.getElementById('temp-status');
+        
+        if (temperature !== null) {
+            tempValue.innerHTML = `${temperature.toFixed(1)}°C | ${humidity.toFixed(0)}%`;
+            tempStatus.textContent = 'Conectado';
+            tempStatus.style.color = '#4cd964';
+        } else {
+            tempValue.textContent = 'Sin conexión';
+            tempStatus.textContent = 'Desconectado';
+            tempStatus.style.color = '#ff3b30';
+        }
+        }
+                
+        // Generar stats aleatorios para el enemigo
+        function generateEnemyStats() {
+            return {
+                strength: Math.floor(Math.random() * 20) + 1,
+                speed: Math.floor(Math.random() * 20) + 1,
+                endurance: Math.floor(Math.random() * 20) + 1
+            };
+        }
+        
+        // Actualizar las stats del enemigo en la UI
+        function updateEnemyStats(stats) {
+            enemyStrength.textContent = stats.strength;
+            enemySpeed.textContent = stats.speed;
+            enemyEndurance.textContent = stats.endurance;
+        }
+        
+        async function interpretDescription(description) {
+        try {
+
+            const temperatura = getTemperature();
+
+            // Paso 1: Llamar a Gemini para interpretar la descripción
+            console.log("Obteniendo stats de Gemini...");
+            const baseStats = await interpretarPersonajeConGemini(description, temperatura);
+            
+            //Paso 2: Analizar modificadores de temperatura
+            console.log("Analizando el modificador esperado...");
+            const result = await getStatsWithTemperature();
+
+
+            
+            // Actualizar display de temperatura
+            updateTemperatureDisplay(result.temperature, 0);
+            
+            // Mostrar información del modificador
+            if (result.modifier !== "⚠️ SIN SENSOR") {
+            console.log(`${result.modifier}: ${result.description}`);
+            
+            // Opcional: Mostrar el modificador en la UI
+            showModifierNotification(result.modifier, result.description);
+            }
+            
+            console.log("Comprobando la respuesta de Gemini a nivel index: ",baseStats)
+            return baseStats;
+            
+        } catch (error) {
+            console.error("Error al interpretar descripción:", error);
+            // Stats por defecto en caso de error
+            return {
+            strength: 10,
+            speed: 10,
+            endurance: 10
+            };
+        }
+        }
+        
+        function showModifierNotification(modifier, description) {
+        // Crear elemento de notificación temporal
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 30px 40px;
+            border-radius: 15px;
+            border: 2px solid #ffcc00;
+            z-index: 2000;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            animation: fadeInOut 3s ease-in-out;
+        `;
+        
+        notification.innerHTML = `
+            <div style="font-size: 24px; font-weight: bold; margin-bottom: 10px;">${modifier}</div>
+            <div style="font-size: 16px; opacity: 0.9;">${description}</div>
+        `;
+        
+        // Agregar animación CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInOut {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            20% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        document.body.appendChild(notification);
+        
+        // Remover después de 3 segundos
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+        }
+
+        // Actualizar las stats del jugador en la UI
+        function updatePlayerStats(stats) {
+            playerStrength.textContent = stats.strength;
+            playerSpeed.textContent = stats.speed;
+            playerEndurance.textContent = stats.endurance;
+        }
+        
+        // Calcular el resultado de la batalla
+        function calculateBattle(playerStats, enemyStats) {
+            let playerPoints = 0;
+            let enemyPoints = 0;
+            const log = [];
+            
+            // Fuerza vs Resistencia
+            log.push("Fuerza vs Resistencia:");
+            if (playerStats.strength > enemyStats.endurance) {
+                playerPoints++;
+                log.push(`  Tu fuerza (${playerStats.strength}) supera su resistencia (${enemyStats.endurance}) - Punto para ti`);
+            } else {
+                enemyPoints++;
+                log.push(`  Su resistencia (${enemyStats.endurance}) aguanta tu fuerza (${playerStats.strength}) - Punto para el enemigo`);
+            }
+            
+            // Velocidad vs Fuerza
+            log.push("Velocidad vs Fuerza:");
+            if (playerStats.speed > enemyStats.strength) {
+                playerPoints++;
+                log.push(`  Tu velocidad (${playerStats.speed}) supera su fuerza (${enemyStats.strength}) - Punto para ti`);
+            } else {
+                enemyPoints++;
+                log.push(`  Su fuerza (${enemyStats.strength}) contrarresta tu velocidad (${playerStats.speed}) - Punto para el enemigo`);
+            }
+            
+            // Resistencia vs Velocidad
+            log.push("Resistencia vs Velocidad:");
+            if (playerStats.endurance > enemyStats.speed) {
+                playerPoints++;
+                log.push(`  Tu resistencia (${playerStats.endurance}) aguanta su velocidad (${enemyStats.speed}) - Punto para ti`);
+            } else {
+                enemyPoints++;
+                log.push(`  Su velocidad (${enemyStats.speed}) supera tu resistencia (${playerStats.endurance}) - Punto para el enemigo`);
+            }
+            
+            return {
+                playerPoints: playerPoints,
+                enemyPoints: enemyPoints,
+                log: log
+            };
+        }
+        
+        // Mostrar el resultado de la batalla
+        function displayBattleResult(result) {
+            battleLog.innerHTML = '';
+            
+            result.log.forEach(entry => {
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry';
+                logEntry.textContent = entry;
+                battleLog.appendChild(logEntry);
+            });
+            
+            if (result.playerPoints > result.enemyPoints) {
+                resultText.textContent = `¡Victoria! Ganaste ${result.playerPoints}-${result.enemyPoints}`;
+                resultText.style.color = '#4cd964';
+            } else if (result.playerPoints < result.enemyPoints) {
+                resultText.textContent = `Derrota. Perdiste ${result.playerPoints}-${result.enemyPoints}`;
+                resultText.style.color = '#ff3b30';
+            } else {
+                resultText.textContent = `Empate ${result.playerPoints}-${result.enemyPoints}`;
+                resultText.style.color = '#ffcc00';
+            }
+        }
+        
+        // Inicializar el juego
+        async function initGame() {
+        // Crear indicador de temperatura
+        createTemperatureIndicator();
+        
+        // Verificar conexión con ESP8266
+        console.log("Verificando conexión con ESP8266...");
+        const espConnected = await checkESP8266Connection();
+        
+        if (espConnected) {
+            console.log("ESP8266 disponible - Modificadores de temperatura activos");
+        } else {
+            console.warn("ESP8266 no disponible - Jugando sin modificadores");
+            updateTemperatureDisplay(null, null);
+        }
+        
+        // Generar y mostrar las estadísticas iniciales del enemigo
+        const initialEnemyStats = generateEnemyStats();
+        updateEnemyStats(initialEnemyStats);
+        
+        // Configurar el botón de generar
+        generateBtn.addEventListener('click', async () => {
+            const description = descriptionInput.value.trim();
+
+            if (description === '') {
+            resultText.textContent = 'Por favor, describe tu personaje';
+            resultText.style.color = '#ffcc00';
+            battleLog.innerHTML = '';
+            return;
+            }
+
+            // Mostrar mensaje de carga
+            resultText.textContent = 'Generando estadísticas con IA...';
+            resultText.style.color = '#ffcc00';
+            battleLog.innerHTML = '';
+            generateBtn.disabled = true;
+            
+            try {
+            // Generar stats con temperatura incluida
+            const playerStats = await interpretDescription(description);
+            updatePlayerStats(playerStats);
+            
+            // Generar nuevo enemigo
+            const enemyStats = generateEnemyStats();
+            updateEnemyStats(enemyStats);
+            
+            // Calcular batalla
+            const battleResult = calculateBattle(playerStats, enemyStats);
+            
+            // Mostrar resultado
+            displayBattleResult(battleResult);
+            } catch (error) {
+            console.error('Error en la batalla:', error);
+            resultText.textContent = 'Error al generar la batalla. Intenta de nuevo.';
+            resultText.style.color = '#ff3b30';
+            } finally {
+            generateBtn.disabled = false;
+            }
+        });
+        
+        // Permitir usar Enter para generar stats
+        descriptionInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+            generateBtn.click();
+            }
+        });
+        }
+        
+        // Iniciar cuando el DOM esté listo
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
